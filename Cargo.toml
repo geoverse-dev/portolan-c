@@ -1,0 +1,16 @@
+[package]
+name = "portolan-c"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+[lib]
+name = "portolan_c"
+crate-type = ["cdylib", "staticlib"]
+[features]
+default = ["http"]
+http = ["portolan/http"]
+[dependencies]
+portolan = { package = "portolan-rust", path = "../portolan-rust", default-features = false }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+url = "2"

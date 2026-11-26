@@ -1,0 +1,3 @@
+# Conformance
+
+The C executable reads one request from stdin and invokes the actual exported C ABI, then prints the response. Domain errors exit zero; ABI failures exit nonzero. Build with make all. From the conformance checkout run `portolan-conformance run --profile read --adapter '/absolute/path/to/portolan-c/build/conformance-adapter' --report read.json` with LD_LIBRARY_PATH pointing to the release library. Repeat with `--profile write`. Current adapter supports initial plan_write and read operations only; edit/round-trip cases remain pending. Do not alter expected fixtures to make tests pass.
