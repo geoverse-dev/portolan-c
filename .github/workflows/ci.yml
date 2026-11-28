@@ -1,7 +1,7 @@
 name: CI
 on: [push, pull_request]
 env:
-  PORTOLAN_RUST_REVISION: 601fb0ab24672eb7dd2a244e7e3955ef1ab5464d
+  PORTOLAN_RUST_REVISION: 5e95d5f8c5e4533b5e1cb32bb60d23af28e8b9d2
 jobs:
   linux:
     runs-on: ubuntu-latest

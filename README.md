@@ -8,7 +8,7 @@ C application → `portolan.h` → Rust FFI library (`libportolan_c`) → `porto
 
 ## Build (Linux)
 
-Place Portolan Rust revision `601fb0ab24672eb7dd2a244e7e3955ef1ab5464d` in `../portolan-rust`. Rust 1.88, Cargo, a C11 compiler, a C++17 compiler, Make, `uv`, `cargo-llvm-cov`, and `cargo-audit` are required for all checks. Run `make test` for native tests or `make check` for every local gate. `cargo build --no-default-features` disables HTTP.
+Place Portolan Rust revision `5e95d5f8c5e4533b5e1cb32bb60d23af28e8b9d2` in `../portolan-rust`. Rust 1.88, Cargo, a C11 compiler, a C++17 compiler, Make, `uv`, `cargo-llvm-cov`, and `cargo-audit` are required for all checks. Run `make test` for native tests or `make check` for every local gate. `cargo build --no-default-features` disables HTTP.
 
 ## API
 
