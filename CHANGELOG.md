@@ -2,4 +2,10 @@
 
 ## 0.1.0
 
-Initial C ABI, JSON protocol bridge, C adapter, header, examples and CI.
+Unreleased development candidate.
+
+- Add catalog, graph, editor, and write-plan opaque handles.
+- Delegate all behavior to the native Rust SDK.
+- Support all shared read and write adapter operations.
+- Verify C11, C++17, shared, and static consumers.
+- Pass 101 shared Conformance cases.

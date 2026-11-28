@@ -1,5 +1,7 @@
 name: CI
 on: [push, pull_request]
+env:
+  PORTOLAN_RUST_REVISION: 601fb0ab24672eb7dd2a244e7e3955ef1ab5464d
 jobs:
   linux:
     runs-on: ubuntu-latest
@@ -10,9 +12,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: geoverse-dev/portolan-rust
+          ref: ${{ env.PORTOLAN_RUST_REVISION }}
           path: portolan-rust
-      - uses: dtolnay/rust-toolchain@stable
-      - run: make test
-        working-directory: portolan-c
-      - run: cargo check --no-default-features
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          components: rustfmt, clippy, llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov,cargo-audit
+      - uses: astral-sh/setup-uv@v6
+      - run: make check
         working-directory: portolan-c
