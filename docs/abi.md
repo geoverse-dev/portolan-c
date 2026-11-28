@@ -1,3 +1,9 @@
 # ABI and ownership
 
-ABI version 1 uses fixed-width status integers and NUL-terminated UTF-8 JSON. Inputs are borrowed only during synchronous calls. Caller supplies writable output pointer storage; output must not alias input. On success free the returned string exactly once using ptl_string_free, never libc free. NULL free is safe. Do not modify returned memory. Invalid pointers, use after free and double free are caller errors and cannot be made safe by catch_unwind. Panic containment applies only to unwinding panics, not aborts or allocation failure. No global error state; independent calls can run concurrently, subject to upstream transport behavior. HTTP/file access is caller-authorized; do not expose unrestricted URI reading to untrusted remote callers. No storage writes in plan_write.
+ABI version 1 uses fixed-width status integers and NUL-terminated UTF-8 strings. Inputs stay borrowed only during a synchronous call. The caller owns each returned string and opaque handle. Free it exactly once with the matching `ptl_*_free` function. Never use libc `free`. A null free is safe.
+
+Opaque handles do not share mutable state. A graph remains valid after its editor is created. An editor builds a new graph and does not modify the source graph. A write plan owns its operations. Strings returned for an operation remain independent of the plan.
+
+The library catches unwinding Rust panics at ABI boundaries. It cannot make invalid pointers, use after free, double free, aborts, or allocation failure safe. The API keeps no global error state. Independent handles can run on different threads, subject to upstream transport behavior.
+
+HTTP and file access require caller authorization. Do not expose unrestricted URI reading to untrusted callers. A write plan describes put and delete operations. It does not write storage.

@@ -1,19 +1,19 @@
 # Portolan C
 
-A C11-compatible ABI for the native Portolan Rust SDK, part of geoverse.dev. Apache-2.0. This is a kickoff, not a certified release.
+A C11-compatible ABI for the native Portolan Rust SDK, part of geoverse.dev. Apache-2.0. This is a development candidate, not a published release.
 
 ## Architecture
 
-C application → `portolan.h` → Rust FFI library (`libportolan_c`) → `portolan-rust`. No independent STAC reader, writer or normative validator. The initial ABI exchanges UTF-8 JSON using the existing language-neutral protocol. This preserves unknown fields and arbitrary-precision numbers without introducing a C JSON dependency. The future typed handle API is described in docs/implementation-plan.md.
+C application → `portolan.h` → Rust FFI library (`libportolan_c`) → `portolan-rust`. The C SDK does not implement an independent reader, writer, or normative validator. The ABI offers opaque native handles and the shared UTF-8 JSON protocol. Both paths delegate to the Rust SDK.
 
 ## Build (Linux)
 
-Place the Portolan Rust kickoff or compatible checkout in `../portolan-rust`. Rust 1.85+, Cargo, C11 compiler and Make required. Run `make test`. For the adapter, set `LD_LIBRARY_PATH=target/release` and run `build/conformance-adapter`. `cargo build --no-default-features` disables HTTP. Cargo produces shared and static libraries; static linking system dependencies and Windows/macOS packaging need separate verification.
+Place Portolan Rust revision `5e95d5f8c5e4533b5e1cb32bb60d23af28e8b9d2` in `../portolan-rust`. Rust 1.88, Cargo, a C11 compiler, a C++17 compiler, Make, `uv`, `cargo-llvm-cov`, and `cargo-audit` are required for all checks. Run `make test` for native tests or `make check` for every local gate. `cargo build --no-default-features` disables HTTP.
 
 ## API
 
-`ptl_abi_version`, `ptl_execute`, `ptl_string_free`. ABI success means a JSON response is available; domain errors are in its `status` field. See docs/abi.md. Read operations and initial plan_write delegate to Rust. Registry, edits, round-trip adapter and strict validation are not yet wired.
+The public header exposes catalog, graph, editor, and write-plan handles. It also exposes `ptl_execute` for the complete shared adapter protocol. ABI success for `ptl_execute` means a JSON response is available. Domain errors are in its `status` field. See [docs/abi.md](docs/abi.md).
 
 ## Status
 
-C syntax checked; Rust compilation and linked tests pending. Conformance is not claimed. The sibling path dependency is intentional for parallel development; pin an immutable upstream release or commit before publication.
+The candidate passes C, C++, shared-library, static-library, Rust, coverage, audit, and all 101 shared conformance cases. Linux is verified. Windows and macOS packaging remain future work. No version was published.
