@@ -3,8 +3,10 @@ CXX ?= c++
 CFLAGS ?= -std=c11 -Wall -Wextra -Werror -O2
 RUST_LIB_DIR := $(CURDIR)/target/release
 BUILD_DIR := $(CURDIR)/build
+VERSION := $(shell sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+DIST_DIR := $(CURDIR)/dist
 
-.PHONY: all test check fmt lint coverage abi-check conformance audit clean
+.PHONY: all test check fmt lint coverage abi-check conformance audit package-linux package-check release-check clean
 
 all:
 	cargo build --release --locked
@@ -46,8 +48,17 @@ conformance: all
 audit:
 	cargo audit
 
+package-linux: all
+	bash scripts/package-linux.sh "$(VERSION)" "$(DIST_DIR)"
+
+package-check: package-linux
+	bash scripts/distribution-smoke.sh "$(DIST_DIR)/portolan-c-$(VERSION)-linux-x86_64.tar.gz"
+
+release-check: check package-check
+
 check: fmt lint test coverage abi-check conformance audit
 
 clean:
 	cargo clean
 	rm -rf build
+	rm -rf dist

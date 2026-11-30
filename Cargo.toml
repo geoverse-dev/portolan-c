@@ -1,9 +1,12 @@
 [package]
 name = "portolan-c"
-version = "0.1.0"
+version = "1.0.0-rc.1"
 edition = "2021"
 rust-version = "1.88"
 license = "Apache-2.0"
+description = "C11 ABI for the native Portolan Rust SDK"
+repository = "https://github.com/geoverse-dev/portolan-c"
+publish = false
 [lib]
 name = "portolan_c"
 crate-type = ["cdylib", "staticlib"]
@@ -11,6 +14,6 @@ crate-type = ["cdylib", "staticlib"]
 default = ["http"]
 http = ["portolan/http"]
 [dependencies]
-portolan = { package = "portolan-rust", path = "../portolan-rust", default-features = false }
+portolan = { package = "portolan-rust", version = "=1.0.0-rc.1", default-features = false }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 url = "2"
