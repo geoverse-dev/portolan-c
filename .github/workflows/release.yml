@@ -1,0 +1,45 @@
+name: Release candidate
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  linux-x86-64:
+    # Build on an older supported glibc baseline for wider Linux compatibility.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          components: rustfmt, clippy, llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov,cargo-audit
+      - uses: astral-sh/setup-uv@v6
+      - name: Verify tag and package version
+        shell: bash
+        run: |
+          version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+          test "${GITHUB_REF_NAME}" = "v${version}"
+      - run: make release-check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portolan-c-linux-x86-64
+          path: |
+            dist/portolan-c-*-linux-x86_64.tar.gz
+            dist/SHA256SUMS
+      - name: Create GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "${GITHUB_REF_NAME}"
+          dist/portolan-c-*-linux-x86_64.tar.gz
+          dist/SHA256SUMS
+          --title "Portolan C ${GITHUB_REF_NAME#v}"
+          --notes "First Linux x86-64 release candidate. Includes the C11 header, shared and static libraries, CMake metadata, pkg-config metadata, and checksums. The implementation delegates to portolan-rust 1.0.0-rc.1 from crates.io."
+          --prerelease

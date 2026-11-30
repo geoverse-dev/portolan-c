@@ -1,6 +1,6 @@
 # Portolan C
 
-A C11-compatible ABI for the native Portolan Rust SDK, part of geoverse.dev. Apache-2.0. This is a development candidate, not a published release.
+A C11-compatible ABI for the native Portolan Rust SDK, part of geoverse.dev. Version `1.0.0-rc.1` is the first Linux release candidate.
 
 ## Architecture
 
@@ -8,7 +8,13 @@ C application → `portolan.h` → Rust FFI library (`libportolan_c`) → `porto
 
 ## Build (Linux)
 
-Place Portolan Rust revision `5e95d5f8c5e4533b5e1cb32bb60d23af28e8b9d2` in `../portolan-rust`. Rust 1.88, Cargo, a C11 compiler, a C++17 compiler, Make, `uv`, `cargo-llvm-cov`, and `cargo-audit` are required for all checks. Run `make test` for native tests or `make check` for every local gate. `cargo build --no-default-features` disables HTTP.
+Rust 1.88, Cargo, a C11 compiler, a C++17 compiler, Make, CMake, `pkg-config`, `uv`, `cargo-llvm-cov`, and `cargo-audit` are required for all checks. The build resolves `portolan-rust 1.0.0-rc.1` from crates.io. Run `make test` for native tests or `make release-check` for every local and distribution gate. `cargo build --no-default-features` disables HTTP.
+
+## Linux distribution
+
+Download `portolan-c-1.0.0-rc.1-linux-x86_64.tar.gz` and `SHA256SUMS` from the GitHub release. The archive contains the public header, shared and static libraries, CMake package metadata, `pkg-config` metadata, the license, and this README.
+
+After extraction, set `PKG_CONFIG_PATH` to `<prefix>/lib/pkgconfig` or set `PortolanC_DIR` to `<prefix>/lib/cmake/PortolanC`. The shared library requires `<prefix>/lib` in the runtime loader path unless the application installs it in a standard location.
 
 ## API
 
@@ -16,4 +22,4 @@ The public header exposes catalog, graph, editor, and write-plan handles. It als
 
 ## Status
 
-The candidate passes C, C++, shared-library, static-library, Rust, coverage, audit, and all 101 shared conformance cases. Linux is verified. Windows and macOS packaging remain future work. No version was published.
+The candidate passes C, C++, shared-library, static-library, Rust, coverage, audit, package-consumer, and all 101 shared conformance cases. Linux x86-64 is verified. Windows, macOS, Linux ARM64, and system package managers remain future work.
