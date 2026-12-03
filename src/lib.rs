@@ -545,4 +545,51 @@ mod tests {
             ptl_write_plan_free(ptr::null_mut());
         }
     }
+
+    #[test]
+    fn execute_selects_write_profile_1_2() {
+        let response = dispatch::run(json!({
+            "protocol_version": "1",
+            "operation": "plan_write",
+            "profile_version": "1.2",
+            "input": {
+                "spec_version": "0.3.0",
+                "documents": [{
+                    "key": "catalog.json",
+                    "document": {
+                        "type": "Catalog",
+                        "id": "demo",
+                        "stac_version": "1.1.0",
+                        "title": "Demo",
+                        "description": "Demo"
+                    }
+                }]
+            }
+        }))
+        .unwrap();
+        assert_eq!(response["profile_version"], "1.2");
+    }
+
+    #[test]
+    fn execute_reports_tolerant_traversal_diagnostics() {
+        let directory =
+            std::env::temp_dir().join(format!("portolan-c-tolerant-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = directory.join("catalog.json");
+        std::fs::write(
+            &path,
+            r#"{"type":"Catalog","id":"root","links":[{"rel":"child","href":"missing.json"}]}"#,
+        )
+        .unwrap();
+        let response = dispatch::run(json!({
+            "protocol_version": "1",
+            "operation": "collections_tolerant",
+            "uri": url::Url::from_file_path(&path).unwrap().as_str()
+        }))
+        .unwrap();
+        assert_eq!(response["profile_version"], "1");
+        assert_eq!(response["complete"], false);
+        assert_eq!(response["diagnostics"][0]["code"], "NOT_FOUND");
+        std::fs::remove_dir_all(directory).unwrap();
+    }
 }

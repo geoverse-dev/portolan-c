@@ -1,6 +1,6 @@
 [package]
 name = "portolan-c"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 edition = "2021"
 rust-version = "1.88"
 license = "Apache-2.0"
@@ -14,6 +14,6 @@ crate-type = ["cdylib", "staticlib"]
 default = ["http"]
 http = ["portolan/http"]
 [dependencies]
-portolan = { package = "portolan-rust", version = "=1.0.0-rc.1", default-features = false }
+portolan = { package = "portolan-rust", version = "=1.0.0-rc.2", default-features = false }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 url = "2"

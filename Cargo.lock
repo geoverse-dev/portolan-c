@@ -468,7 +468,7 @@ checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
 
 [[package]]
 name = "portolan-c"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "portolan-rust",
  "serde_json",
@@ -477,9 +477,9 @@ dependencies = [
 
 [[package]]
 name = "portolan-rust"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a1d15ccc51ca1f6bbe31a20128c3a6463272cfbc2702c4b69104f3e1e75f04da"
+checksum = "463fe5b0f56c9a51f94ea40c98f4ac8ea38589984a34310c2703cf2e2a5d640e"
 dependencies = [
  "reqwest",
  "serde",

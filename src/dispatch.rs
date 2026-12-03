@@ -101,7 +101,7 @@ fn edit(graph: &CatalogGraph, changes: Option<&Value>) -> Result<CatalogGraph> {
     Ok(editor.build())
 }
 
-fn authoring(operation: &str, input: &Value) -> Result<Value> {
+fn authoring(operation: &str, input: &Value, profile_version: &str) -> Result<Value> {
     let input_object = object(input)?;
     let mut graph = graph(input)?;
     if operation != "plan_write" {
@@ -122,10 +122,10 @@ fn authoring(operation: &str, input: &Value) -> Result<Value> {
         },
     )?;
     if operation == "roundtrip" {
-        return roundtrip(&plan);
+        return roundtrip(&plan, profile_version);
     }
     Ok(json!({
-        "profile_version": "1.1",
+        "profile_version": profile_version,
         "spec_version": plan.spec_version,
         "operations": plan.operations.iter().map(|operation| match operation {
             Operation::Put { key, content } => json!({"kind":"put","key":key,"content":String::from_utf8_lossy(content)}),
@@ -134,7 +134,7 @@ fn authoring(operation: &str, input: &Value) -> Result<Value> {
     }))
 }
 
-fn roundtrip(plan: &WritePlan) -> Result<Value> {
+fn roundtrip(plan: &WritePlan, profile_version: &str) -> Result<Value> {
     let directory = std::env::temp_dir().join(format!(
         "portolan-c-{}-{}",
         std::process::id(),
@@ -170,7 +170,7 @@ fn roundtrip(plan: &WritePlan) -> Result<Value> {
                 documentation.push(json!({"key":key,"content":String::from_utf8_lossy(content)}));
             }
         }
-        let mut result = json!({"profile_version":"1.1","documents":documents});
+        let mut result = json!({"profile_version":profile_version,"documents":documents});
         if !documentation.is_empty() {
             result["documentation"] = json!(documentation);
         }
@@ -200,6 +200,27 @@ fn read(operation: &str, uri: &url::Url, transport: &dyn Transport) -> Result<Va
             "description":document.description(),"stac_version":document.data.get("stac_version"),
             "stac_extensions":document.data.get("stac_extensions").cloned().unwrap_or(json!([]))
         })),
+        "collections_tolerant" | "items_recursive_tolerant" => {
+            let report = if operation == "collections_tolerant" {
+                document.collections_with(transport, &TraversalOptions::tolerant())?
+            } else {
+                document.items_recursive_with(transport, &TraversalOptions::tolerant())?
+            };
+            Ok(json!({
+                "profile_version": "1",
+                "entries": report.values.iter().map(|value| {
+                    json!({"id":value.id(),"uri":value.uri.as_str()})
+                }).collect::<Vec<_>>(),
+                "diagnostics": report.diagnostics.iter().map(|diagnostic| json!({
+                    "code": diagnostic.code,
+                    "reference": diagnostic.reference,
+                    "parent_reference": diagnostic.parent_reference,
+                    "operation": diagnostic.operation,
+                    "message": diagnostic.message
+                })).collect::<Vec<_>>(),
+                "complete": report.complete
+            }))
+        }
         "children" | "collections" | "items" | "items_recursive" => {
             let documents = match operation {
                 "children" => document.children(transport)?,
@@ -287,11 +308,19 @@ pub(crate) fn run(value: Value) -> Result<Value> {
         if request.contains_key("uri") {
             return Err(invalid("write request contains uri"));
         }
+        let profile_version = request
+            .get("profile_version")
+            .and_then(Value::as_str)
+            .unwrap_or("1.1");
+        if !matches!(profile_version, "1.1" | "1.2") {
+            return Err(invalid("unsupported write profile version"));
+        }
         return authoring(
             operation,
             request
                 .get("input")
                 .ok_or_else(|| invalid("input is required"))?,
+            profile_version,
         );
     }
     if request.contains_key("input") {
