@@ -42,5 +42,5 @@ jobs:
           dist/portolan-c-*-linux-x86_64.tar.gz
           dist/SHA256SUMS
           --title "Portolan C ${GITHUB_REF_NAME#v}"
-          --notes "Linux x86-64 release candidate aligned with Portolan Conformance v0.7.0. Includes the C11 header, shared and static libraries, CMake metadata, pkg-config metadata, and checksums. The implementation delegates to portolan-rust 1.0.0-rc.2 from crates.io and passes all 115 shared cases."
+          --notes "Linux x86-64 release candidate aligned with Portolan Conformance v0.8.0. Includes the C11 header, shared and static libraries, CMake metadata, pkg-config metadata, and checksums. The implementation delegates to portolan-rust 1.0.0-rc.3 from crates.io and passes all 123 shared cases."
           --prerelease

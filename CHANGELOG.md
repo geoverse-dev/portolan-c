@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-rc.3 — 2026-12-26
+
+- Resolve `portolan-rust 1.0.0-rc.3` from crates.io.
+- Support Write Profile v1.3 and its required publication sidecars.
+- Generate canonical `describedby` and `agents` links through the Rust SDK.
+- Update `serde_json` to 1.0.157 for current RustSec fixes.
+- Pass all 123 Portolan Conformance v0.8.0 cases.
+
 ## 1.0.0-rc.2 — 2026-12-03
 
 - Resolve `portolan-rust 1.0.0-rc.2` from crates.io.

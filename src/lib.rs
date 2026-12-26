@@ -445,7 +445,7 @@ mod tests {
     #[test]
     fn opaque_graph_editor_and_plan_lifecycle() {
         let graph_json = CString::new(
-            r#"{"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"demo","title":"Demo","description":"Demo"}}]}"#,
+            r##"{"spec_version":"0.3.0","documents":[{"key":"catalog.json","document":{"type":"Catalog","stac_version":"1.1.0","id":"demo","title":"Demo","description":"Demo"}}],"documentation":[{"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\n"},{"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\n"}]}"##,
         )
         .unwrap();
         let mut graph = ptr::null_mut();
@@ -473,7 +473,7 @@ mod tests {
             unsafe { ptl_write_plan_create(edited, prior.as_ptr(), prefix.as_ptr(), &mut plan) },
             0
         );
-        assert_eq!(unsafe { ptl_write_plan_len(plan) }, 2);
+        assert_eq!(unsafe { ptl_write_plan_len(plan) }, 4);
         let mut kind = 0;
         let mut operation_key = ptr::null_mut();
         let mut content = ptr::null_mut();
@@ -484,6 +484,14 @@ mod tests {
             0
         );
         assert_eq!(kind, 1);
+        assert_eq!(unsafe { take_string(operation_key) }, "AGENTS.md");
+        unsafe { ptl_string_free(content) };
+        assert_eq!(
+            unsafe {
+                ptl_write_plan_operation(plan, 2, &mut kind, &mut operation_key, &mut content)
+            },
+            0
+        );
         assert_eq!(unsafe { take_string(operation_key) }, "catalog.json");
         assert!(unsafe { take_string(content) }.contains("After"));
         assert_eq!(
@@ -547,11 +555,11 @@ mod tests {
     }
 
     #[test]
-    fn execute_selects_write_profile_1_2() {
+    fn execute_selects_write_profile_1_3() {
         let response = dispatch::run(json!({
             "protocol_version": "1",
             "operation": "plan_write",
-            "profile_version": "1.2",
+            "profile_version": "1.3",
             "input": {
                 "spec_version": "0.3.0",
                 "documents": [{
@@ -563,11 +571,15 @@ mod tests {
                         "title": "Demo",
                         "description": "Demo"
                     }
-                }]
+                }],
+                "documentation": [
+                    {"owner_key":"catalog.json","key":"README.md","rel":"describedby","content":"# Demo\n"},
+                    {"owner_key":"catalog.json","key":"AGENTS.md","rel":"agents","content":"# Agents\n"}
+                ]
             }
         }))
         .unwrap();
-        assert_eq!(response["profile_version"], "1.2");
+        assert_eq!(response["profile_version"], "1.3");
     }
 
     #[test]
